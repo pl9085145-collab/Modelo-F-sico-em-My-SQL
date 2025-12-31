@@ -1,0 +1,124 @@
+#/create database db_sistema_supermercado;
+use db_sistema_supermercado;#/
+
+create table tbl_cliente(
+   id_cliente int primary key auto_increment,
+   nome varchar(100) not null,
+   CPF char(11) not null unique,
+   telefone varchar(15) not null,
+   Email varchar(100) unique,
+   endereco varchar(255)not null
+);
+
+create table tbl_coladoradores (
+   id_coladorador int primary key auto_increment,
+   nome varchar(100) not null,
+   CPF char(11) not null unique,
+   matricula varchar(20) not null unique,
+   cargo varchar(50) not null
+);
+
+create table tbl_categorias (
+   id_categorias int primary key auto_increment,
+   nome_categoria varchar(45) not null unique
+);
+
+create table tbl_produto (
+   id_produto int primary key auto_increment,
+   codigo_barra varchar(45)not null unique,
+   nome_produto varchar(100) not null,
+   preco_venda decimal(10, 2) not null,
+   estoque int not null,
+   
+   id_categoria int not null,
+   foreign key(id_categoria) references 
+   tbl_categorias(id_categorias)
+); 
+
+create table tbl_itens_venda(
+   id_venda int not null,
+   id_produto int not null,
+   quantidade_venda decimal(10, 3) not null,
+   preco_unitario decimal(10, 2)not null,
+   
+   primary key(id_venda, id_produto),
+   foreign key (id_venda) 
+   references tbl_venda(id_venda),
+   foreign key (id_produto)
+   references tbl_produto(id_produto)
+);
+
+insert into tbl_cliente ( nome, CPF, telefone, email, endereco
+)values
+ (  'Ana maria da silva', '37629876543', '(11)983457634', 'ana.s@exmplo', 'rua marexal, 765, belo horizonte') ,
+ (  'Pedro Oliveira Costa', '46825491275', '(92)992362756', 'pedro321@exmplo', 'rua trinta de maorço, 152, bahia'),
+ (  'Andre Ferreira', '26839461740', '(31)324876539',  'andre.f657@exmplo', 'rua decima oitava, 756, mata grosso'),
+ (  'karina de Solza', '15398734265', '(22)127645987', 'karina.s1743@exmplo', 'tv.santa lozia, 873, macapa'),
+ (  'bruno santos', '75612346789', '(21)789654823', 'bruno6834@exmplo', 'tv.joão queiroz, 685, santa catarina');
+ 
+select*from tbl_cliente;
+
+insert into tbl_coladoradores (nome, CPF, matricula, cargo
+)values
+( 'joão santos', '45643265787', 'venda001', 'nendedor'),
+( 'maria solza', '76532418763', 'caixa102', 'caixa'),
+( 'felipe costa', '34528764972', 'repositor003', 'repositor');
+
+SELECT*FROM tbl_coladoradores;
+
+INSERT INTO tbl_categorias (nome_categoria
+)values('eletronicos'), ('limpeza'), ('alimentos');
+
+ select*from tbl_categorias;
+ 
+insert into tbl_produto (codigo_barra, nome_produto, preco_venda, Estoque, id_categoria
+)values
+( '7891234567890', 'Smartphone x20',      '1200.50', '50',  '1'),
+( '7890987654321', 'notebook ultra',      '3500.00', '20',  '1'),
+( '1231231231231', 'sabao em po acao',    '15.90',   '150', '2'),
+( '4564564564564', 'pacote de cafe 500g', '12.50',   '120', '3'),
+( '78978978978997', 'biscoito recheado',  '3.25',    '200', '3');
+
+select*from tbl_produto;
+
+insert into tbl_venda (data_hora, valor_total, id_cliente, id_coladorador
+)values
+('2025-10-25 14:30:00', '3503.25', '1', '7'),
+('2025-10-25 15:45:00', '31.80', '2', '8'),
+('2025-10-25 15:20:00', '28.25', '4', '7'),
+('2025-10-25 15:20:00', '1207.00', '3', '8'),
+('2025-10-25 14:05:00', '34.90', '5', '9');
+
+select*from tbl_venda;
+
+insert into tbl_itens_venda (id_venda, id_produto, quantidade_venda, preco_unitario
+)values
+('26', '7', '1.000', '3500.00'),
+('26', '10', '1.000', '3.25'),
+('27', '8', '2.000', '15.90'),
+('28', '9', '2.000', '12.50'),
+('28', '10', '1.000', '3.25'),
+('29', '6', '1.000', '1200.50'),
+('29', '10', '2.000', '3.25'),
+('30', '10', '2.000', '3.52'),
+('30', '9', '1.000', '12.50'),
+('30', '8', '1.000', '15.00');
+
+select*from tbl_itens_venda;
+
+
+select*from tbl_cliente, tbl_produto order by id_cliente;
+select 
+c.nome_categoria,
+sum(it.quantidade_venda) as
+quantidade_total_venda,
+sum(it.quntidade_venda*it.preco_unitario) as receita_total from
+tbl_itens_venda as it 
+join
+tbl_produto as p on it.id_produto=p.id_produto
+join
+tbl_as c on p.id_categoria=c.id_categorias
+group by
+c.nome_categoria
+order by
+receita_toal desc;
